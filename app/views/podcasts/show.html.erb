@@ -11,13 +11,51 @@
       <strong>Boyut:</strong> <%= (@podcast.audio_file.byte_size.to_f / 1.megabyte).round(2) %> MB<br>
       <strong>İçerik Tipi:</strong> <%= @podcast.audio_file.content_type %>
     </p>
+    <% if @podcast.audio_file.blob.metadata.present? %>
+      <p style="margin-top: 5px; font-size: 0.9em; color: #666;">
+        <% metadata = @podcast.audio_file.blob.metadata %>
+        <% if metadata['duration'] %>
+          <strong>Süre:</strong> <%= format("%d:%02d", metadata['duration'].to_i / 60, metadata['duration'].to_i % 60) %><br>
+        <% end %>
+        <% if metadata['bit_rate'] %>
+          <strong>Bit Hızı:</strong> <%= (metadata['bit_rate'].to_i / 1000) %> kbps<br>
+        <% end %>
+        <% if metadata['sample_rate'] %>
+          <strong>Örnekleme Hızı:</strong> <%= (metadata['sample_rate'].to_f / 1000).round(1) %> kHz
+        <% end %>
+      </p>
+    <% end %>
   </div>
 <% end %>
 
 <% if @podcast.transcript.attached? %>
   <div class="transcript-section" style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa;">
     <h3>PDF Transcript</h3>
-    <%= link_to 'Transkripti Görüntüle', rails_blob_path(@podcast.transcript, disposition: 'inline'), target: '_blank', class: 'btn-view-pdf' %>
+    
+    <% begin %>
+      <% if @podcast.transcript.previewable? %>
+        <!-- PDF Thumbnail Preview -->
+        <div class='pdf-thumbnail' style='margin-bottom: 15px;'>
+          <%= image_tag @podcast.transcript.preview(resize_to_limit: [300, 300]).processed, class: 'img-thumbnail', style: 'max-width: 100%; border: 2px solid #ddd; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);' %>
+        </div>
+      <% else %>
+        <!-- Fallback: PDF icon + message -->
+        <div style='padding: 20px; text-align: center; background-color: #f9f9f9; border-radius: 6px; margin-bottom: 15px;'>
+          <p style='font-size: 2em;'>📄</p>
+          <p style='color: #666; font-size: 0.9em;'>Önizleme mevcut değil</p>
+        </div>
+      <% end %>
+    <% rescue ActiveStorage::UnpreviewableError, StandardError => e %>
+      <!-- Error Fallback -->
+      <div style='padding: 20px; text-align: center; background-color: #f9f9f9; border-radius: 6px; margin-bottom: 15px;'>
+        <p style='font-size: 2em;'>📄</p>
+        <p style='color: #666; font-size: 0.9em;'>Önizleme oluşturulamadı</p>
+      </div>
+    <% end %>
+    
+    <!-- PDF Download/View Link -->
+    <%= link_to 'PDF İndir', rails_blob_path(@podcast.transcript), class: 'btn-view-pdf', style: 'display: inline-block; padding: 8px 16px; background-color: #28a745; color: white; border-radius: 4px; text-decoration: none;' %>
+    <%= link_to 'Görüntüle', rails_blob_path(@podcast.transcript, disposition: 'inline'), target: '_blank', class: 'btn-view-pdf', style: 'display: inline-block; padding: 8px 16px; background-color: #007bff; color: white; border-radius: 4px; text-decoration: none; margin-left: 5px;' %>
   </div>
 <% end %>
 
@@ -36,8 +74,6 @@
     </li>
   <% end %>
 </ul>
-
-<%= link_to "Add New Episode", new_episode_path(podcast_id: @podcast.id) %>
 
 <div>
   <%= link_to "Back to podcasts", podcasts_path %>

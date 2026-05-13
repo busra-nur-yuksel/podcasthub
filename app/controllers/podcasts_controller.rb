@@ -10,6 +10,24 @@ class PodcastsController < ApplicationController
   def show
     # Podcast'e ait bölümleri de burada listelemek için:
     @episodes = @podcast.episodes
+    
+    # Eğer analyze parametresi varsa, PDF'i hemen analiz et (synchronous)
+    if params[:analyze] == 'true' && @podcast.transcript.attached?
+      begin
+        # Hemen analiz et
+        @podcast.transcript.analyze if !@podcast.transcript.analyzed?
+        
+        # Analiz tamamlandıktan sonra, force preview oluştur
+        if @podcast.transcript.previewable?
+          @podcast.transcript.preview(resize_to_limit: [300, 300]).processed
+        end
+        
+        @preview_generated = true
+      rescue ActiveStorage::UnpreviewableError, StandardError => e
+        Rails.logger.error("PDF Preview Error: #{e.message}")
+        @preview_error = true
+      end
+    end
   end
 
   # GET /podcasts/new

@@ -18,16 +18,34 @@
 <% if @episode.transcript.attached? %>
   <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
     <h3>PDF Transcript</h3>
-    <% if @episode.safe_transcript_preview %>
-      <%= link_to rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" do %>
-        <%= image_tag @episode.safe_transcript_preview %>
+    
+    <% begin %>
+      <% if @episode.transcript.previewable? %>
+        <!-- PDF Thumbnail Preview -->
+        <div style="margin-bottom: 15px;">
+          <%= link_to rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" do %>
+            <%= image_tag @episode.transcript.preview(resize_to_limit: [200, 300]).processed, style: "max-width: 100%; border-radius: 4px; border: 1px solid #ddd;" %>
+          <% end %>
+        </div>
+      <% else %>
+        <!-- Fallback: PDF icon + message -->
+        <div style="padding: 15px; text-align: center; background-color: #f9f9f9; border-radius: 4px; margin-bottom: 10px;">
+          <p style="font-size: 1.5em;">📄</p>
+          <p style="color: #666; font-size: 0.9em; margin: 0;">Önizleme mevcut değil</p>
+        </div>
       <% end %>
-    <% else %>
-      <p>Önizleme Kullanılamıyor.</p>
-      <%= link_to "Dosyayı Görüntüle", rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" %>
+    <% rescue ActiveStorage::UnpreviewableError, StandardError => e %>
+      <!-- Error Fallback -->
+      <div style="padding: 15px; text-align: center; background-color: #f9f9f9; border-radius: 4px; margin-bottom: 10px;">
+        <p style="font-size: 1.5em;">📄</p>
+        <p style="color: #666; font-size: 0.9em; margin: 0;">Önizleme oluşturulamadı</p>
+      </div>
     <% end %>
-    <div style="margin-top: 10px;">
-      <%= button_to "PDF Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.transcript.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red;" %>
+    
+    <!-- PDF Links -->
+    <div>
+      <%= link_to "Dosyayı Görüntüle", rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" %>
+      <%= button_to "PDF Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.transcript.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red; margin-left: 10px;" %>
     </div>
   </div>
 <% end %>
