@@ -1,0 +1,50 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+.direct-upload {
+  display: block;
+  margin-bottom: 1rem;
+  border: 1px solid #ccc;
+  padding: 5px;
+  background-color: #f9f9f9;
+}
+
+.direct-upload__filename {
+  font-size: 0.8rem;
+  display: block;
+  margin-top: 5px;
+}
+
+.direct-upload__progress {
+  height: 20px;
+  background-color: #4CAF50;
+  border-radius: 3px;
+  text-align: center;
+  color: white;
+  font-size: 12px;
+  line-height: 20px;
+  transition: width 0.2s ease-out;
+  min-width: 10%;
+}
+
+.direct-upload--complete .direct-upload__progress {
+  background-color: #2E7D32;
+}
+
+.direct-upload--error .direct-upload__progress {
+  background-color: #f44336;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 15px;
+}

@@ -1,0 +1,42 @@
+<%= form_with(model: podcast, html: { multipart: true }) do |form| %>
+  <% if podcast.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(podcast.errors.count, "error") %> prohibited this podcast from being saved:</h2>
+
+      <ul>
+        <% podcast.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title, style: "display: block" %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div>
+    <%= form.label :description, style: "display: block" %>
+    <%= form.text_area :description %>
+  </div>
+
+  <div>
+    <%= form.label :audio_file, "Ses Dosyası", style: "display: block" %>
+    <%= form.file_field :audio_file, accept: "audio/*" %>
+  </div>
+
+  <div>
+    <%= form.label :transcript, "Transcript / PDF", style: "display: block" %>
+    <%= form.file_field :transcript, accept: "application/pdf" %>
+  </div>
+
+  <div>
+    <%= form.label :cover_image, "Kapak Görseli", style: "display: block" %>
+    <%= form.file_field :cover_image, accept: "image/*" %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

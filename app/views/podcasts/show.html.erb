@@ -1,0 +1,45 @@
+<p style="color: green"><%= notice %></p>
+
+<% if @podcast.audio_file.attached? %>
+  <div style="margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa;">
+    <h3>Podcast Ses Kaydı</h3>
+    <audio controls style="width: 100%; max-width: 100%;">
+      <source src="<%= url_for(@podcast.audio_file) %>" type="<%= @podcast.audio_file.content_type %>">
+      Tarayıcınız audio etiketini desteklemiyor.
+    </audio>
+    <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+      <strong>Boyut:</strong> <%= (@podcast.audio_file.byte_size.to_f / 1.megabyte).round(2) %> MB<br>
+      <strong>İçerik Tipi:</strong> <%= @podcast.audio_file.content_type %>
+    </p>
+  </div>
+<% end %>
+
+<% if @podcast.transcript.attached? %>
+  <div class="transcript-section" style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa;">
+    <h3>PDF Transcript</h3>
+    <%= link_to 'Transkripti Görüntüle', rails_blob_path(@podcast.transcript, disposition: 'inline'), target: '_blank', class: 'btn-view-pdf' %>
+  </div>
+<% end %>
+
+<% if @podcast.cover_image.attached? && @podcast.cover_image.representable? %>
+  <%= image_tag @podcast.cover_image.variant(:header) %>
+<% end %>
+
+<h3>Bölümler</h3>
+<ul>
+  <% @podcast.episodes.each do |episode| %>
+    <li>
+      <%= link_to episode.title, episode %>
+      <% if episode.audio_file.attached? %>
+        (Süre: <%= episode.duration_formatted %>)
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<%= link_to "Add New Episode", new_episode_path(podcast_id: @podcast.id) %>
+
+<div>
+  <%= link_to "Back to podcasts", podcasts_path %>
+  <%= button_to "Destroy this podcast", @podcast, method: :delete %>
+</div>

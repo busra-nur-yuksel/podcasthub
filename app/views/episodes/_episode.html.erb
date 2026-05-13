@@ -1,0 +1,52 @@
+<div id="<%= dom_id episode %>" style="border: 1px solid #eee; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+  <div>
+    <strong>Title:</strong>
+    <%= episode.title %> (S<%= episode.season_number %>:E<%= episode.episode_number %>)
+  </div>
+
+  <div style="margin-top: 15px;">
+    <strong>Ses Dosyası:</strong><br>
+    <% if episode.audio_file.attached? %>
+      <audio controls style="width: 100%; margin-top: 5px;">
+        <source src="<%= url_for(episode.audio_file) %>" type="<%= episode.audio_file.content_type %>">
+        Tarayıcınız ses oynatıcısını desteklemiyor.
+      </audio>
+      <%= button_to "Sesi Sil", delete_attachment_episode_path(episode, attachment_id: episode.audio_file.id), 
+          method: :delete, data: { confirm: "Emin misiniz?" }, style: "color: red; font-size: 0.8em;" %>
+    <% else %>
+      <p style="color: #888;">Henüz ses dosyası yüklenmemiş.</p>
+    <% end %>
+  </div>
+
+  <div style="margin-top: 15px;">
+    <strong>Transcript / Döküman:</strong><br>
+    <% if episode.transcript.attached? %>
+      <%= link_to "Dosyayı Görüntüle (PDF)", url_for(episode.transcript), target: "_blank" %>
+      <%= button_to "Dosyayı Sil", delete_attachment_episode_path(episode, attachment_id: episode.transcript.id), 
+          method: :delete, data: { confirm: "Emin misiniz?" }, style: "color: red; margin-left: 10px;" %>
+    <% else %>
+      <p style="color: #888;">Doküman eklenmemiş.</p>
+    <% end %>
+  </div>
+
+  <div style="margin-top: 15px;">
+    <strong>Galeri:</strong><br>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <% if episode.gallery_images.attached? %>
+        <% episode.gallery_images.each do |image| %>
+          <div style="text-align: center;">
+            <% if image.representable? %>
+              <%= image_tag image.variant(resize_to_limit: [150, 150]), style: "border-radius: 4px;" %><br>
+            <% else %>
+              <p>Görsel gösterilemiyor.</p>
+            <% end %>
+            <%= button_to "Sil", delete_attachment_episode_path(episode, attachment_id: image.id), 
+                method: :delete, data: { confirm: "Emin misiniz?" }, style: "color: darkred; border: none; background: none; cursor: pointer;" %>
+          </div>
+        <% end %>
+      <% else %>
+        <p style="color: #888;">Görsel yüklenmemiş.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

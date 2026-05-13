@@ -1,0 +1,58 @@
+<p style="color: green"><%= notice %></p>
+
+<% if @episode.audio_file.attached? %>
+  <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
+    <h3>Ses Kaydı</h3>
+    <audio controls>
+      <source src="<%= url_for(@episode.audio_file) %>" type="<%= @episode.audio_file.content_type %>">
+      Tarayıcınız audio etiketini desteklemiyor.
+    </audio>
+    <p>
+      <strong>Süre:</strong> <%= @episode.duration_formatted %><br>
+      <strong>Boyut:</strong> <%= (@episode.audio_file.byte_size.to_f / 1.megabyte).round(2) %> MB
+    </p>
+    <%= button_to "Ses Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.audio_file.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red;" %>
+  </div>
+<% end %>
+
+<% if @episode.transcript.attached? %>
+  <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
+    <h3>PDF Transcript</h3>
+    <% if @episode.safe_transcript_preview %>
+      <%= link_to rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" do %>
+        <%= image_tag @episode.safe_transcript_preview %>
+      <% end %>
+    <% else %>
+      <p>Önizleme Kullanılamıyor.</p>
+      <%= link_to "Dosyayı Görüntüle", rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" %>
+    <% end %>
+    <div style="margin-top: 10px;">
+      <%= button_to "PDF Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.transcript.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red;" %>
+    </div>
+  </div>
+<% end %>
+
+<% if @episode.gallery_images.attached? %>
+  <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
+    <h3>Galeri</h3>
+    <div class="gallery-grid">
+      <% @episode.gallery_images.each do |image| %>
+        <div style="margin-bottom: 10px; display: flex; flex-direction: column; align-items: flex-start;">
+          <% if image.representable? %>
+            <%= image_tag image.variant(:thumb) %>
+          <% else %>
+            <p>Görsel gösterilemiyor.</p>
+          <% end %>
+          <%= button_to "Görseli Sil", delete_attachment_episode_path(@episode, attachment_id: image.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red; margin-top: 5px;" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<%= render @episode %>
+
+<div>
+  <%= link_to "Back to episodes", episodes_path %>
+  <%= button_to "Destroy this episode", @episode, method: :delete %>
+</div>

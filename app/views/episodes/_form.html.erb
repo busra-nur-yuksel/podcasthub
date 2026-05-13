@@ -1,0 +1,56 @@
+<%= form_with(model: episode, html: { multipart: true }) do |form| %>
+  <% if episode.errors.any? %>
+    <div style="color: red; margin-bottom: 20px;">
+      <h2><%= episode.errors.count %> hata oluştu:</h2>
+      <ul>
+        <% episode.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div style="margin-bottom: 15px;">
+    <%= form.label :podcast_id, "Hangi Podcast'e Ait?" %>
+    <%= form.collection_select :podcast_id, Podcast.all, :id, :title, { prompt: "Seçiniz..." }, { style: "display: block; width: 100%;" } %>
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <%= form.label :title, "Bölüm Başlığı" %>
+    <%= form.text_field :title, style: "display: block; width: 100%;" %>
+  </div>
+
+  <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+    <div>
+      <%= form.label :season_number, "Sezon No" %>
+      <%= form.number_field :season_number %>
+    </div>
+    <div>
+      <%= form.label :episode_number, "Bölüm No" %>
+      <%= form.number_field :episode_number %>
+    </div>
+  </div>
+
+  <div style="background: #f4f4f4; padding: 15px; border-radius: 8px;">
+    <h3 style="margin-top: 0;">Dosya Yükleme</h3>
+    
+    <div style="margin-bottom: 10px;">
+      <%= form.label :audio_file, "Ses Dosyası (MP3)" %>
+      <%= form.file_field :audio_file, accept: "audio/*" %>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <%= form.label :transcript, "Metin Dosyası (PDF)" %>
+      <%= form.file_field :transcript, accept: "application/pdf" %>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <%= form.label :gallery_images, "Görsel Galerisi" %>
+      <%= form.file_field :gallery_images, multiple: true, accept: "image/*" %>
+    </div>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <%= form.submit "Bölümü Yayınla", style: "background: green; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;" %>
+  </div>
+<% end %>
