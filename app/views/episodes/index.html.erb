@@ -1,16 +1,37 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Episodes" %>
 
-<h1>Episodes</h1>
+<div style="padding: 2rem 0;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+    <h1>🎧 Tüm Bölümler</h1>
+    <%= link_to "Yeni Bölüm Ekle", new_episode_path, class: "btn-primary" %>
+  </div>
 
-<div id="episodes">
-  <% @episodes.each do |episode| %>
-    <%= render episode %>
-    <p>
-      <%= link_to "Show this episode", episode %>
-    </p>
+  <% if @episodes.any? %>
+    <div class="grid grid-2">
+      <% @episodes.each do |episode| %>
+        <div class="episode-card">
+          <%= link_to episode do %>
+            <div class="card-title"><%= episode.title %></div>
+            <div class="episode-meta">
+              <% if episode.podcast %>
+                <strong><%= episode.podcast.title %></strong>
+                <% if episode.season_number && episode.episode_number %>
+                  • Sezon <%= episode.season_number %> • Bölüm <%= episode.episode_number %>
+                <% end %>
+              <% end %>
+              <% if episode.audio_file.attached? %>
+                • <%= episode.duration_formatted %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="card" style="text-align: center; padding: 3rem;">
+      <h3 style="color: #9ca3af; margin-bottom: 1rem;">Henüz bölüm yok</h3>
+      <p style="color: #6b7280; margin-bottom: 2rem;">İlk podcast bölümünü ekleyerek başlayın.</p>
+      <%= link_to "İlk Bölümü Ekle", new_episode_path, class: "btn-primary" %>
+    </div>
   <% end %>
 </div>
-
-<%= link_to "New episode", new_episode_path %>

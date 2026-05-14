@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Podcasthub" %></title>
+    <title><%= content_for(:title) || "PodcastHub" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Podcasthub">
+    <meta name="application-name" content="PodcastHub">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -24,6 +24,33 @@
   </head>
 
   <body>
-    <%= yield %>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container">
+        <%= link_to "PodcastHub", root_path, class: "navbar-brand" %>
+        <div class="navbar-nav">
+          <%= link_to "Podcasts", podcasts_path, class: "nav-link" %>
+          <%= link_to "Yeni Podcast Ekle", new_podcast_path, class: "btn-primary" %>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+      <% if notice %>
+        <div class="flash-notice">
+          <%= notice %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2026 PodcastHub. Modern podcast deneyimi.</p>
+      </div>
+    </footer>
   </body>
 </html>

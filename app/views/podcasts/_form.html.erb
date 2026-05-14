@@ -1,8 +1,7 @@
 <%= form_with(model: podcast, html: { multipart: true }) do |form| %>
   <% if podcast.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(podcast.errors.count, "error") %> prohibited this podcast from being saved:</h2>
-
+    <div class="error-messages">
+      <h2><%= pluralize(podcast.errors.count, "hata") %> nedeniyle podcast kaydedilemedi:</h2>
       <ul>
         <% podcast.errors.each do |error| %>
           <li><%= error.full_message %></li>
@@ -11,32 +10,40 @@
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :title, style: "display: block" %>
-    <%= form.text_field :title %>
+  <div class="form-group">
+    <%= form.label :title, "Podcast Başlığı", class: "form-label" %>
+    <%= form.text_field :title, class: "form-input", placeholder: "Podcast'inizin adını girin" %>
   </div>
 
-  <div>
-    <%= form.label :description, style: "display: block" %>
-    <%= form.text_area :description %>
+  <div class="form-group">
+    <%= form.label :description, "Açıklama", class: "form-label" %>
+    <%= form.text_area :description, class: "form-input form-textarea", placeholder: "Podcast'iniz hakkında kısa bir açıklama yazın" %>
   </div>
 
-  <div>
-    <%= form.label :audio_file, "Ses Dosyası", style: "display: block" %>
-    <%= form.file_field :audio_file, accept: "audio/*" %>
+  <div style="background-color: #2a2a2a; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+    <h3 style="margin-top: 0; color: #10b981;">📁 Dosya Yükleme</h3>
+    <p style="color: #9ca3af; font-size: 0.875rem; margin-bottom: 1.5rem;">Podcast'iniz için gerekli dosyaları yükleyin</p>
+
+    <div class="form-group">
+      <%= form.label :audio_file, "🎵 Ana Ses Dosyası (MP3/WAV)", class: "form-label" %>
+      <%= form.file_field :audio_file, accept: "audio/*", class: "form-file" %>
+      <small style="color: #6b7280; display: block; margin-top: 0.25rem;">Podcast'inizin ana ses kaydını yükleyin</small>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :transcript, "📄 Transkript (PDF)", class: "form-label" %>
+      <%= form.file_field :transcript, accept: "application/pdf", class: "form-file" %>
+      <small style="color: #6b7280; display: block; margin-top: 0.25rem;">İsteğe bağlı: Podcast'inizin yazılı metnini PDF olarak yükleyin</small>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :cover_image, "🖼️ Kapak Görseli", class: "form-label" %>
+      <%= form.file_field :cover_image, accept: "image/*", class: "form-file" %>
+      <small style="color: #6b7280; display: block; margin-top: 0.25rem;">Podcast'iniz için çekici bir kapak resmi seçin (JPEG/PNG)</small>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :transcript, "Transcript / PDF", style: "display: block" %>
-    <%= form.file_field :transcript, accept: "application/pdf" %>
-  </div>
-
-  <div>
-    <%= form.label :cover_image, "Kapak Görseli", style: "display: block" %>
-    <%= form.file_field :cover_image, accept: "image/*" %>
-  </div>
-
-  <div>
-    <%= form.submit %>
+  <div class="form-group">
+    <%= form.submit "Podcast'i Yayınla", class: "form-submit" %>
   </div>
 <% end %>

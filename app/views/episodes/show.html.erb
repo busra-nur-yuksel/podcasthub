@@ -1,76 +1,118 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, @episode.title %>
+
+<!-- Hero Section -->
+<div style="padding: 3rem 0; background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%); margin-bottom: 3rem; border-radius: 16px;">
+  <div class="container">
+    <div style="text-align: center;">
+      <h1 style="margin-bottom: 1rem;"><%= @episode.title %></h1>
+      <div style="color: #9ca3af; margin-bottom: 2rem;">
+        <% if @episode.podcast %>
+          <strong><%= @episode.podcast.title %></strong>
+          <% if @episode.season_number && @episode.episode_number %>
+            • Sezon <%= @episode.season_number %> • Bölüm <%= @episode.episode_number %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
 
 <% if @episode.audio_file.attached? %>
-  <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
-    <h3>Ses Kaydı</h3>
-    <audio controls>
-      <source src="<%= url_for(@episode.audio_file) %>" type="<%= @episode.audio_file.content_type %>">
-      Tarayıcınız audio etiketini desteklemiyor.
-    </audio>
-    <p>
-      <strong>Süre:</strong> <%= @episode.duration_formatted %><br>
-      <strong>Boyut:</strong> <%= (@episode.audio_file.byte_size.to_f / 1.megabyte).round(2) %> MB
-    </p>
-    <%= button_to "Ses Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.audio_file.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red;" %>
+  <div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+      <h3>🎵 Ses Kaydı</h3>
+    </div>
+    <div style="padding: 1.5rem;">
+      <audio controls style="width: 100%;">
+        <source src="<%= url_for(@episode.audio_file) %>" type="<%= @episode.audio_file.content_type %>">
+        Tarayıcınız audio etiketini desteklemiyor.
+      </audio>
+      <div class="audio-metadata">
+        <div class="metadata-item">
+          <span class="metadata-label">Boyut</span>
+          <span><%= @episode.audio_size_mb %> MB</span>
+        </div>
+        <div class="metadata-item">
+          <span class="metadata-label">İçerik Tipi</span>
+          <span><%= @episode.audio_content_type %></span>
+        </div>
+        <div class="metadata-item">
+          <span class="metadata-label">Süre</span>
+          <span><%= @episode.audio_duration_formatted %></span>
+        </div>
+        <div class="metadata-item">
+          <span class="metadata-label">Bit Hızı</span>
+          <span><%= @episode.audio_bit_rate_kbps.present? ? "#{@episode.audio_bit_rate_kbps} kbps" : "Bilinmiyor" %></span>
+        </div>
+        <div class="metadata-item">
+          <span class="metadata-label">Örnekleme Hızı</span>
+          <span><%= @episode.audio_sample_rate_khz.present? ? "#{@episode.audio_sample_rate_khz} kHz" : "Bilinmiyor" %></span>
+        </div>
+      </div>
+      <%= button_to "Ses Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.audio_file.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, class: "btn-danger", style: "margin-top: 1rem;" %>
+    </div>
   </div>
 <% end %>
 
 <% if @episode.transcript.attached? %>
-  <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
-    <h3>PDF Transcript</h3>
-    
+  <div class="resources" style="margin-bottom: 2rem;">
+    <h3>📄 Transkript</h3>
+
     <% begin %>
       <% if @episode.transcript.previewable? %>
-        <!-- PDF Thumbnail Preview -->
-        <div style="margin-bottom: 15px;">
+        <div class="pdf-preview">
           <%= link_to rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" do %>
-            <%= image_tag @episode.transcript.preview(resize_to_limit: [200, 300]).processed, style: "max-width: 100%; border-radius: 4px; border: 1px solid #ddd;" %>
+            <%= image_tag @episode.transcript.preview(resize_to_limit: [200, 250]).processed, style: "max-width: 200px; border-radius: 8px; border: 1px solid #374151; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 1rem;" %>
           <% end %>
         </div>
       <% else %>
-        <!-- Fallback: PDF icon + message -->
-        <div style="padding: 15px; text-align: center; background-color: #f9f9f9; border-radius: 4px; margin-bottom: 10px;">
-          <p style="font-size: 1.5em;">📄</p>
-          <p style="color: #666; font-size: 0.9em; margin: 0;">Önizleme mevcut değil</p>
+        <div class="pdf-fallback">
+          <div class="pdf-fallback-icon">📄</div>
+          <p style="color: #9ca3af; margin-bottom: 1rem;">Önizleme mevcut değil</p>
         </div>
       <% end %>
     <% rescue ActiveStorage::UnpreviewableError, StandardError => e %>
-      <!-- Error Fallback -->
-      <div style="padding: 15px; text-align: center; background-color: #f9f9f9; border-radius: 4px; margin-bottom: 10px;">
-        <p style="font-size: 1.5em;">📄</p>
-        <p style="color: #666; font-size: 0.9em; margin: 0;">Önizleme oluşturulamadı</p>
+      <div class="pdf-fallback">
+        <div class="pdf-fallback-icon">📄</div>
+        <p style="color: #9ca3af; margin-bottom: 1rem;">Önizleme oluşturulamadı</p>
       </div>
     <% end %>
-    
-    <!-- PDF Links -->
-    <div>
-      <%= link_to "Dosyayı Görüntüle", rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank" %>
-      <%= button_to "PDF Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.transcript.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red; margin-left: 10px;" %>
+
+    <div class="resources-grid">
+      <%= link_to "Dosyayı Görüntüle", rails_blob_path(@episode.transcript, disposition: "inline"), target: "_blank", class: "btn-primary" %>
+      <%= button_to "PDF Dosyasını Sil", delete_attachment_episode_path(@episode, attachment_id: @episode.transcript.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, class: "btn-danger" %>
     </div>
   </div>
 <% end %>
 
 <% if @episode.gallery_images.attached? %>
-  <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
-    <h3>Galeri</h3>
-    <div class="gallery-grid">
-      <% @episode.gallery_images.each do |image| %>
-        <div style="margin-bottom: 10px; display: flex; flex-direction: column; align-items: flex-start;">
-          <% if image.representable? %>
-            <%= image_tag image.variant(:thumb) %>
-          <% else %>
-            <p>Görsel gösterilemiyor.</p>
-          <% end %>
-          <%= button_to "Görseli Sil", delete_attachment_episode_path(@episode, attachment_id: image.id), method: :delete, data: { turbo_confirm: "Emin misiniz?" }, style: "color: red; margin-top: 5px;" %>
-        </div>
-      <% end %>
+  <div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+      <h3>🖼️ Galeri</h3>
+    </div>
+    <div style="padding: 1.5rem;">
+      <div class="gallery-grid">
+        <% @episode.gallery_images.each do |image| %>
+          <div style="position: relative;">
+            <% if image.representable? %>
+              <%= image_tag image.variant(resize_to_limit: [200, 200]), style: "width: 100%; height: 150px; object-fit: cover; border-radius: 8px;" %>
+            <% else %>
+              <div style="width: 100%; height: 150px; background-color: #2a2a2a; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #9ca3af;">
+                Görsel gösterilemiyor
+              </div>
+            <% end %>
+            <%= button_to "Sil", delete_attachment_episode_path(@episode, attachment_id: image.id), method: :delete, data: { confirm: "Emin misiniz?" }, style: "position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.7); color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;" %>
+          </div>
+        <% end %>
+      </div>
     </div>
   </div>
 <% end %>
 
 <%= render @episode %>
 
-<div>
-  <%= link_to "Back to episodes", episodes_path %>
-  <%= button_to "Destroy this episode", @episode, method: :delete %>
+<!-- Action Buttons -->
+<div style="display: flex; gap: 1rem; justify-content: center; margin-top: 3rem;">
+  <%= link_to "Bölümleri Listele", episodes_path, class: "btn-secondary" %>
+  <%= button_to "Bu Bölümü Sil", @episode, method: :delete, class: "btn-danger", data: { turbo_confirm: "Bu bölümü silmek istediğinizden emin misiniz?" } %>
 </div>

@@ -1,81 +1,138 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, @podcast.title %>
 
-<% if @podcast.audio_file.attached? %>
-  <div style="margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa;">
-    <h3>Podcast Ses Kaydı</h3>
-    <audio controls style="width: 100%; max-width: 100%;">
-      <source src="<%= url_for(@podcast.audio_file) %>" type="<%= @podcast.audio_file.content_type %>">
-      Tarayıcınız audio etiketini desteklemiyor.
-    </audio>
-    <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
-      <strong>Boyut:</strong> <%= (@podcast.audio_file.byte_size.to_f / 1.megabyte).round(2) %> MB<br>
-      <strong>İçerik Tipi:</strong> <%= @podcast.audio_file.content_type %>
-    </p>
-    <% if @podcast.audio_file.blob.metadata.present? %>
-      <p style="margin-top: 5px; font-size: 0.9em; color: #666;">
-        <% metadata = @podcast.audio_file.blob.metadata %>
-        <% if metadata['duration'] %>
-          <strong>Süre:</strong> <%= format("%d:%02d", metadata['duration'].to_i / 60, metadata['duration'].to_i % 60) %><br>
-        <% end %>
-        <% if metadata['bit_rate'] %>
-          <strong>Bit Hızı:</strong> <%= (metadata['bit_rate'].to_i / 1000) %> kbps<br>
-        <% end %>
-        <% if metadata['sample_rate'] %>
-          <strong>Örnekleme Hızı:</strong> <%= (metadata['sample_rate'].to_f / 1000).round(1) %> kHz
-        <% end %>
-      </p>
-    <% end %>
+<!-- Hero Section -->
+<% if @podcast.cover_image.attached? && @podcast.cover_image.representable? %>
+  <div class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-image">
+          <%= image_tag @podcast.cover_image.variant(:header), style: "width: 100%; height: 300px; object-fit: cover;" %>
+        </div>
+        <div class="hero-text">
+          <h1><%= @podcast.title %></h1>
+          <% if @podcast.description.present? %>
+            <p><%= @podcast.description %></p>
+          <% end %>
+          <% if @podcast.audio_file.attached? %>
+            <div class="audio-player">
+              <h3 style="margin-bottom: 1rem;">🎵 Ana Ses Kaydı</h3>
+              <audio controls>
+                <source src="<%= url_for(@podcast.audio_file) %>" type="<%= @podcast.audio_file.content_type %>">
+                Tarayıcınız audio etiketini desteklemiyor.
+              </audio>
+              <div style="margin-top: 1rem; font-size: 0.875rem; color: #9ca3af;">
+                <strong>Boyut:</strong> <%= (@podcast.audio_file.byte_size.to_f / 1.megabyte).round(2) %> MB
+                <% if @podcast.audio_duration_formatted.present? %>
+                  <br><strong>Süre:</strong> <%= @podcast.audio_duration_formatted %>
+                <% end %>
+                <% if @podcast.audio_bit_rate_kbps.present? %>
+                  <br><strong>Bit Hızı:</strong> <%= @podcast.audio_bit_rate_kbps %> kbps
+                <% end %>
+                <% if @podcast.audio_sample_rate_khz.present? %>
+                  <br><strong>Örnekleme Hızı:</strong> <%= @podcast.audio_sample_rate_khz %> kHz
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <!-- Fallback Hero without image -->
+  <div style="padding: 3rem 0; text-align: center; background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%); margin-bottom: 3rem; border-radius: 16px;">
+    <div class="container">
+      <h1 style="margin-bottom: 1rem;"><%= @podcast.title %></h1>
+      <% if @podcast.description.present? %>
+        <p style="font-size: 1.125rem; color: #d1d5db; margin-bottom: 2rem;"><%= @podcast.description %></p>
+      <% end %>
+      <% if @podcast.audio_file.attached? %>
+        <div class="audio-player" style="max-width: 600px; margin: 0 auto;">
+          <h3 style="margin-bottom: 1rem;">🎵 Ana Ses Kaydı</h3>
+          <audio controls style="width: 100%;">
+            <source src="<%= url_for(@podcast.audio_file) %>" type="<%= @podcast.audio_file.content_type %>">
+            Tarayıcınız audio etiketini desteklemiyor.
+          </audio>
+          <div style="margin-top: 1rem; font-size: 0.875rem; color: #9ca3af;">
+            <strong>Boyut:</strong> <%= (@podcast.audio_file.byte_size.to_f / 1.megabyte).round(2) %> MB
+            <% if @podcast.audio_duration_formatted.present? %>
+              <br><strong>Süre:</strong> <%= @podcast.audio_duration_formatted %>
+            <% end %>
+            <% if @podcast.audio_bit_rate_kbps.present? %>
+              <br><strong>Bit Hızı:</strong> <%= @podcast.audio_bit_rate_kbps %> kbps
+            <% end %>
+            <% if @podcast.audio_sample_rate_khz.present? %>
+              <br><strong>Örnekleme Hızı:</strong> <%= @podcast.audio_sample_rate_khz %> kHz
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
   </div>
 <% end %>
 
+<!-- Resources Section -->
 <% if @podcast.transcript.attached? %>
-  <div class="transcript-section" style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa;">
-    <h3>PDF Transcript</h3>
-    
+  <div class="resources">
+    <h2 style="margin-bottom: 1.5rem;">📄 Ek Bilgiler</h2>
+
     <% begin %>
       <% if @podcast.transcript.previewable? %>
-        <!-- PDF Thumbnail Preview -->
-        <div class='pdf-thumbnail' style='margin-bottom: 15px;'>
-          <%= image_tag @podcast.transcript.preview(resize_to_limit: [300, 300]).processed, class: 'img-thumbnail', style: 'max-width: 100%; border: 2px solid #ddd; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);' %>
+        <div class="pdf-preview">
+          <%= image_tag @podcast.transcript.preview(resize_to_limit: [200, 250]).processed, style: "max-width: 200px; border-radius: 8px; border: 1px solid #374151; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 1rem;" %>
         </div>
       <% else %>
-        <!-- Fallback: PDF icon + message -->
-        <div style='padding: 20px; text-align: center; background-color: #f9f9f9; border-radius: 6px; margin-bottom: 15px;'>
-          <p style='font-size: 2em;'>📄</p>
-          <p style='color: #666; font-size: 0.9em;'>Önizleme mevcut değil</p>
+        <div class="pdf-fallback">
+          <div class="pdf-fallback-icon">📄</div>
+          <p style="color: #9ca3af; margin-bottom: 1rem;">PDF Önizleme mevcut değil</p>
         </div>
       <% end %>
     <% rescue ActiveStorage::UnpreviewableError, StandardError => e %>
-      <!-- Error Fallback -->
-      <div style='padding: 20px; text-align: center; background-color: #f9f9f9; border-radius: 6px; margin-bottom: 15px;'>
-        <p style='font-size: 2em;'>📄</p>
-        <p style='color: #666; font-size: 0.9em;'>Önizleme oluşturulamadı</p>
+      <div class="pdf-fallback">
+        <div class="pdf-fallback-icon">📄</div>
+        <p style="color: #9ca3af; margin-bottom: 1rem;">PDF Önizleme oluşturulamadı</p>
       </div>
     <% end %>
-    
-    <!-- PDF Download/View Link -->
-    <%= link_to 'PDF İndir', rails_blob_path(@podcast.transcript), class: 'btn-view-pdf', style: 'display: inline-block; padding: 8px 16px; background-color: #28a745; color: white; border-radius: 4px; text-decoration: none;' %>
-    <%= link_to 'Görüntüle', rails_blob_path(@podcast.transcript, disposition: 'inline'), target: '_blank', class: 'btn-view-pdf', style: 'display: inline-block; padding: 8px 16px; background-color: #007bff; color: white; border-radius: 4px; text-decoration: none; margin-left: 5px;' %>
+
+    <div class="resources-grid">
+      <%= link_to 'PDF İndir', rails_blob_path(@podcast.transcript), class: 'btn-secondary' %>
+      <%= link_to 'Görüntüle', rails_blob_path(@podcast.transcript, disposition: 'inline'), target: '_blank', class: 'btn-primary' %>
+    </div>
   </div>
 <% end %>
 
-<% if @podcast.cover_image.attached? && @podcast.cover_image.representable? %>
-  <%= image_tag @podcast.cover_image.variant(:header) %>
+<!-- Episodes Section -->
+<% if @podcast.episodes.any? %>
+  <div style="margin-bottom: 3rem;">
+    <h2 style="margin-bottom: 2rem;">🎧 Bölümler</h2>
+    <div class="grid grid-2">
+      <% @podcast.episodes.each do |episode| %>
+        <div class="episode-card">
+          <%= link_to episode do %>
+            <div class="card-title"><%= episode.title %></div>
+            <div class="episode-meta">
+              <% if episode.season_number && episode.episode_number %>
+                Sezon <%= episode.season_number %> • Bölüm <%= episode.episode_number %>
+              <% end %>
+              <% if episode.audio_file.attached? %>
+                • <%= episode.duration_formatted %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% else %>
+  <div class="card" style="text-align: center; padding: 3rem; margin-bottom: 3rem;">
+    <h3 style="color: #9ca3af; margin-bottom: 1rem;">Henüz bölüm yok</h3>
+    <p style="color: #6b7280; margin-bottom: 2rem;">Bu podcast'e ilk bölümü ekleyin.</p>
+  </div>
 <% end %>
 
-<h3>Bölümler</h3>
-<ul>
-  <% @podcast.episodes.each do |episode| %>
-    <li>
-      <%= link_to episode.title, episode %>
-      <% if episode.audio_file.attached? %>
-        (Süre: <%= episode.duration_formatted %>)
-      <% end %>
-    </li>
-  <% end %>
-</ul>
-
-<div>
-  <%= link_to "Back to podcasts", podcasts_path %>
-  <%= button_to "Destroy this podcast", @podcast, method: :delete %>
+<!-- Action Buttons -->
+<div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem;">
+  <%= link_to "Yeni Bölüm Ekle", new_episode_path(podcast_id: @podcast.id), class: "btn-primary" %>
+  <%= link_to "Podcast'leri Listele", podcasts_path, class: "btn-secondary" %>
+  <%= button_to "Bu Podcast'i Sil", @podcast, method: :delete, class: "btn-danger", data: { turbo_confirm: "Bu podcast'i silmek istediğinizden emin misiniz?" } %>
 </div>

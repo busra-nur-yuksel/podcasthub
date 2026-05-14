@@ -1,11 +1,18 @@
-<% content_for :title, "New podcast" %>
+<% content_for :title, "Yeni Podcast Ekle" %>
 
-<h1>New podcast</h1>
+<div style="padding: 3rem 0;">
+  <div class="form-container">
+    <div class="card">
+      <div class="card-header">
+        <h1 style="margin: 0; text-align: center;">🎙️ Yeni Podcast Ekle</h1>
+        <p style="text-align: center; color: #9ca3af; margin-top: 0.5rem;">Podcast koleksiyonunuza yeni bir içerik ekleyin</p>
+      </div>
 
-<%= render "form", podcast: @podcast %>
+      <%= render "form", podcast: @podcast %>
 
-<br>
-
-<div>
-  <%= link_to "Back to podcasts", podcasts_path %>
+      <div style="text-align: center; margin-top: 2rem;">
+        <%= link_to "Vazgeç", podcasts_path, class: "btn-secondary" %>
+      </div>
+    </div>
+  </div>
 </div>

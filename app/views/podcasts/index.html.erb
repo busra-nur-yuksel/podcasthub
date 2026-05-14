@@ -1,19 +1,41 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Podcasts" %>
 
-<h1>Podcasts</h1>
+<div style="padding: 2rem 0;">
+  <h1 style="text-align: center; margin-bottom: 3rem;">Podcast Koleksiyonu</h1>
 
-<div id="podcasts">
-  <% @podcasts.each do |podcast| %>
-    <% if podcast.cover_image.attached? && podcast.cover_image.representable? %>
-      <%= image_tag podcast.cover_image.variant(:thumb) %>
+  <div class="grid grid-3">
+    <% @podcasts.each do |podcast| %>
+      <div class="card">
+        <% if podcast.cover_image.attached? && podcast.cover_image.representable? %>
+          <div style="margin-bottom: 1rem;">
+            <%= image_tag podcast.cover_image.variant(:thumb), style: "width: 100%; height: 200px; object-fit: cover; border-radius: 8px;" %>
+          </div>
+        <% end %>
+
+        <div class="card-header">
+          <h3 class="card-title"><%= podcast.title %></h3>
+          <% if podcast.description.present? %>
+            <p class="card-text"><%= truncate(podcast.description, length: 100) %></p>
+          <% end %>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem;">
+          <%= link_to "Dinle", podcast, class: "btn-primary", style: "flex: 1; text-align: center;" %>
+          <% if podcast.episodes.any? %>
+            <span style="color: #9ca3af; font-size: 0.875rem; align-self: center;">
+              <%= podcast.episodes.count %> bölüm
+            </span>
+          <% end %>
+        </div>
+      </div>
     <% end %>
-    <%= render podcast %>
-    <p>
-      <%= link_to "Show this podcast", podcast %>
-    </p>
+  </div>
+
+  <% if @podcasts.empty? %>
+    <div class="card" style="text-align: center; padding: 3rem;">
+      <h3 style="color: #9ca3af; margin-bottom: 1rem;">Henüz podcast yok</h3>
+      <p style="color: #6b7280; margin-bottom: 2rem;">İlk podcast'inizi ekleyerek koleksiyonunuzu başlatın.</p>
+      <%= link_to "İlk Podcast'i Ekle", new_podcast_path, class: "btn-primary" %>
+    </div>
   <% end %>
 </div>
-
-<%= link_to "New podcast", new_podcast_path %>
