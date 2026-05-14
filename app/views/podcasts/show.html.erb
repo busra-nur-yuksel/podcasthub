@@ -132,7 +132,6 @@
 
 <!-- Action Buttons -->
 <div style="display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem;">
-  <%= link_to "Yeni Bölüm Ekle", new_episode_path(podcast_id: @podcast.id), class: "btn-primary" %>
   <%= link_to "Podcast'leri Listele", podcasts_path, class: "btn-secondary" %>
   <%= button_to "Bu Podcast'i Sil", @podcast, method: :delete, class: "btn-danger", data: { turbo_confirm: "Bu podcast'i silmek istediğinizden emin misiniz?" } %>
 </div>
